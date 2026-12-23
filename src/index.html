@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <title>Jellyfin HbbTV</title>
+    <link rel="stylesheet" type="text/css" href="/style.css" />
+</head>
+<body onload="initHbbTV()">
+    <object id="applicationManager" type="application/oipfApplicationManager" style="position:absolute;left:0;top:0;width:0;height:0;"></object>
+    <object id="capabilities" type="application/oipfCapabilities" style="position:absolute;left:0;top:0;width:0;height:0;"></object>
+    <object id="broadcast" type="video/broadcast" style="position:absolute;left:0;top:0;width:0;height:0;"></object>
+    <div id="appContainer">
+        <video id="video" playsinline="playsinline"></video>
+        <div id="panel" class="safe_area">
+            <h1 id="greeting">Jellyfin</h1>
+            <p id="codecInfo">Checking video profiles...</p>
+            <div id="playerFormat"></div>
+            <p id="status" role="status">Press Red to open Jellyfin.</p>
+            <div id="login">
+                <p>Sign in to your local Jellyfin server.</p>
+                <label for="username">Username</label>
+                <input id="username" type="text" autocomplete="username" />
+                <label for="password">Password</label>
+                <input id="password" type="password" autocomplete="current-password" />
+                <button id="signIn" type="button">Sign in</button>
+                <p id="loginHint" class="hint">Use OK to enter text, then select Sign in and press OK.</p>
+            </div>
+            <div id="browser">
+                <h2 id="heading"></h2>
+                <p id="galleryInfo"></p>
+                <div id="items"></div>
+                <div id="homeScroll" aria-hidden="true"><div id="homeThumb"></div></div>
+                <p id="selectedTitle" role="status"></p>
+                <p id="browserHelp" class="hint">
+                    <span class="keyHelp"><span class="keyArrows" aria-hidden="true"><i class="up"></i><i class="down"></i><i class="left"></i><i class="right"></i></span><span class="srOnly">Arrows: </span>Select</span>
+                    <span class="keyHelp"><span class="keyOk" aria-hidden="true">OK</span><span class="srOnly">OK: </span><span id="openAction">Open</span></span>
+                    <span class="keyHelp" id="quickPlayHelp" style="display: none"><span class="keyPlay"></span><span id="quickPlayAction">Play</span></span>
+                    <span class="keyHelp"><span class="keyColor green" aria-hidden="true"></span><span class="srOnly">Green: </span>Sign out</span>
+                    <span class="keyHelp"><span class="keyColor yellow" aria-hidden="true"></span><span class="srOnly">Yellow: </span><span id="yellowAction">Diagnostics</span></span>
+                    <span id="watchedHelp" class="keyHelp" style="display: none"><span class="keyColor blue" aria-hidden="true"></span><span class="srOnly">Blue: </span>Watched</span>
+                    <span class="keyHelp"><span class="keyBack" aria-hidden="true"></span><span class="srOnly">Back: </span>Go back</span>
+                </p>
+            </div>
+            <div id="details">
+                <div id="detailBackdrop"></div>
+                <div id="detailPoster"></div>
+                <div id="detailSummary">
+                    <h1 id="detailTitle"></h1>
+                    <div id="detailFacts"></div>
+                    <div id="detailGenres"></div>
+                    <div id="detailOverview"></div>
+                    <div id="detailStreams"></div>
+                    <div id="detailActions"></div>
+                </div>
+                <div id="detailRows"></div>
+                <div id="detailHelp" class="hint">
+                    <span class="keyHelp"><span class="keyArrows" aria-hidden="true"><i class="up"></i><i class="down"></i><i class="left"></i><i class="right"></i></span>Select</span>
+                    <span class="keyHelp"><span class="keyOk">OK</span><span id="detailOK"></span></span>
+                    <span class="keyHelp" id="detailPlay"><span class="keyPlay"></span><span id="detailPlayLabel"></span></span>
+                    <span class="keyHelp" id="detailWatched"><span class="keyColor blue"></span>Watched</span>
+                    <span class="keyHelp"><span class="keyBack"></span>Go back</span>
+                </div>
+                <div id="detailOverlay">
+                    <div id="detailContent"></div>
+                    <div id="detailOverlayHelp"></div>
+                </div>
+            </div>
+            <div id="profiles">
+                <h2 id="profileTitle"></h2>
+                <div id="diagnosticSearch">
+                    <label for="testTitle">Part of a video title</label>
+                    <input id="testTitle" type="text" maxlength="128" />
+                    <button id="testSearch" type="button">Search</button>
+                </div>
+                <div id="profileList"></div>
+                <p id="profileControls"></p>
+                <p id="profileHelp" class="hint">Up/Down: select profile &#160; OK: choose &#160; Back: cancel</p>
+            </div>
+            <div id="filters">
+                <h2>Filters</h2>
+                <div class="filterRow"><label for="filterSearch">Title</label><input id="filterSearch" type="text" /></div>
+                <div class="filterRow"><label for="filterGenre">Genre</label><select id="filterGenre"></select></div>
+                <div class="filterRow"><label for="filterWatched">Watched</label><select id="filterWatched">
+                    <option value="">All</option><option value="false">Unwatched</option><option value="true">Watched</option>
+                </select></div>
+                <div class="filterRow"><label for="filterSort">Sort</label><select id="filterSort">
+                    <option value="title">Title</option><option value="date">Recently added</option>
+                </select></div>
+                <div class="filterRow"><label for="filterAudio">Audio language</label><select id="filterAudio"></select></div>
+                <button id="filterApply" type="button">Apply</button>
+                <button id="filterReset" type="button">Reset</button>
+                <button id="filterCancel" type="button">Cancel</button>
+                <p class="hint">Up/Down: select field &#160; Left/Right: change option &#160; OK: apply button &#160; Back: cancel</p>
+            </div>
+            <p id="playbackInfo"></p>
+            <div id="timeline">
+                <span id="timeCurrent">0:00</span>
+                <div id="timeBar"><div id="timeFill"></div></div>
+                <span id="timeTotal">--:--</span>
+            </div>
+            <p id="playerHelp" class="hint"></p>
+            <div id="playerKeys" class="hint">
+              <div class="keyRow">
+                <span class="keyHelp"><span class="keyOk">OK</span>Pause/play</span>
+                <span class="keyHelp"><span class="keyArrows" aria-hidden="true"><i class="left"></i><i class="right"></i></span><span class="srOnly">Left/right: </span>30 sec</span>
+                <span class="keyHelp"><b aria-hidden="true">&lt;&lt; &gt;&gt;</b> <span class="srOnly">Rewind/fast forward: </span>5 min</span>
+                <span class="keyHelp audioKey"><span class="keyColor green"></span><span class="srOnly">Green: </span>Audio</span>
+                <span class="keyHelp tsKey"><span class="keyColor yellow"></span><span class="srOnly">Yellow: </span>Transcoding</span>
+                <span class="keyHelp"><span class="keyBack"></span><span class="srOnly">Back: </span>Stop</span>
+              </div>
+            </div>
+        </div>
+    </div>
+    <div id="transcodeMenu" role="dialog" aria-labelledby="transcodeHeading">
+        <h2 id="transcodeHeading">Transcoding</h2>
+        <div id="tsVideo"><b>Video</b><span id="tsVideoValue"></span><small id="tsVideoState"></small></div>
+        <div id="tsAudio"><b>Audio</b><span id="tsAudioValue"></span><small id="tsAudioState"></small></div>
+        <p class="hint">Up/Down: select &#160; Left/Right: change &#160; OK: apply both &#160; Yellow or Back: cancel</p>
+    </div>
+    <div id="audioMenu" role="dialog" aria-labelledby="audioHeading">
+        <h2 id="audioHeading">Audio tracks</h2>
+        <div id="audioList"></div>
+        <p class="hint">Up/Down: select &#160; OK: apply &#160; Green or Back: close</p>
+    </div>
+    <p id="errorDiagnostics" role="status" style="display:none"></p>
+    <script type="text/javascript" src="/app.js"></script>
+    <script type="text/javascript" src="/jellyfin.js"></script>
+    <script type="text/javascript" src="/diagnostics.js"></script>
+    <script type="text/javascript" src="/browser.js"></script>
+    <script type="text/javascript" src="/media.js"></script>
+    <script type="text/javascript" src="/playback.js"></script>
+    <script type="text/javascript" src="/details.js"></script>
+    <script type="text/javascript" src="/remote.js"></script>
+</body>
+</html>
